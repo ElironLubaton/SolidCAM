@@ -25,7 +25,7 @@ jsons_dir_path = "G:/My Drive/Working_Folder/SolidCAM/CodePy/JSONs"
 # Path to Tech_Drawing_JSONs
 tech_drawing_jsons_dir_path =   "G:/My Drive/Working_Folder/SolidCAM/CodePy/Tech_Drawing_JSONs"
 
-# Global variables - defines which jobs are of intrest
+# Global variables - defines which jobs are of interest
 drilling_types = ["NC_DRILL_OLD", "NC_DRILL_DEEP", "NC_THREAD", "NC_DRILL_HR", "NC_JOB_MW_DRILL_5X"]
 non_drilling_types = ["NC_PROFILE", "NC_CHAMFER", "NC_JOB_HSS_PARALLEL_TO_CURVE"]
 
@@ -84,11 +84,11 @@ bold_e = '\033[0m' # End to write in bold
 # Printing the updated dictionary, and saving the output
 for topology in topologies_dict.values():
   print(f"{bold_s}Topology: {topology.topology} | Mask: {topology.topology_mask}{bold_e}")
-  print(f"Total number of hole groups under this topology: {len(topology.holes_groups)}")
+  print(f"Total number of holes groups under this topology: {len(topology.holes_groups)}")
   total_instances = 0
   for hole_group in topology.holes_groups:
     total_instances += len(hole_group.centers)
-  print(f"Total number of holes in all hole groups in this topology: {total_instances}\n")
+  print(f"Total number of holes in all holes groups in this topology: {total_instances}\n")
 
 
   for group_index, group in enumerate(topology.holes_groups):

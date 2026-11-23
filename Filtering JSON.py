@@ -1,10 +1,10 @@
-# @title Deleting Unneccesary Fields
+# @title Deleting Unnecessary Fields
 
 import json
 import os
 
 """
-This function is used for deleting fields that I find unneccesary at the moment.
+This function is used for deleting fields that I find unnecessary at the moment.
 """
 
 def clean_json_file(file_path):

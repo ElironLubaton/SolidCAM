@@ -4,7 +4,7 @@ import math
 
 
 
-# Global variables - defines which jobs are of intrest
+# Global variables - defines which jobs are of interest
 drilling_types = ["NC_DRILL_OLD", "NC_DRILL_DEEP", "NC_THREAD", "NC_DRILL_HR", "NC_JOB_MW_DRILL_5X"]
 non_drilling_types = ["NC_PROFILE", "NC_CHAMFER", "NC_JOB_HSS_PARALLEL_TO_CURVE"]
 
@@ -50,7 +50,7 @@ class Topology:
           hole_exist_flag, hole_instance = compare_coordinates(new_center_coordinates, existing_group,
                                                           job["home_number"], existing_group.hole_depth,
                                                           job_number)
-          # If True, the Hole object already exists - just add the job to that existing Hole instance
+          # If True, Hole object already exists - just add the job to that existing Hole instance
           if hole_exist_flag:
             hole_instance.add_job(job,holes_group_info)
           # If False, the hole object does NOT exist - creating a new Hole object, and adding the job
@@ -171,7 +171,7 @@ class HoleGroup:
     print(f"Holes Depth:                      {round(self.hole_depth, 3)}")
     # print(f"Depth: {round(self.hole_depth, 3)}")
 
-    print(f"\nEach hole, and the jobs performed on it:\n")
+    print(f"\n{bold_s}Each hole, and the jobs performed on it:{bold_e}\n")
     for hole_index, hole in enumerate(self.holes.values()):
       print(f"{bold_s}Hole {hole_index+1}:{bold_e}")
       print(f"Hole position at {tuple(float(x) for x in hole.center_coordinates)}")
@@ -227,18 +227,18 @@ class HoleGroup:
 # Hole class for when I'm going to create a database for my ML model
 class Hole:
   """
-  An object of this class holds a hole - it's position, tolerance, and jobs performed on it.
+  An object of this class holds a hole - it's features, position,  tolerance, jobs performed on it by the order they were performed
   """
   def __init__(self, new_coordinates, job, parent_hole_group):
     # The next few blocks of parameters are for INTERNAL use
-    self.parent_hole_group = parent_hole_group  # pointer to the hole group which this hole belongs to
-    self.center_coordinates = new_coordinates
-    self.diameter = parent_hole_group.diameter
-    self.hole_depth = parent_hole_group.hole_depth
+    self.parent_hole_group = parent_hole_group     # pointer to the hole group which this hole belongs to
+    self.center_coordinates = new_coordinates      # list: hole's (x,y,z) center coordinates
+    self.diameter = parent_hole_group.diameter     # float
+    self.hole_depth = parent_hole_group.hole_depth # float: Hole depth for blind. if THRU, set to wall thickness (in mm)
     self.jobs = []  # The jobs performed on this hole by the order they were performed
-    self.tolerance_type  = None
-    self.upper_tolerance = None
-    self.lower_tolerance = None
+    self.tolerance_type  = None # float
+    self.upper_tolerance = None # float
+    self.lower_tolerance = None # float
 
     # Threading attributes deducted from tool parameters
     self.thread_nominal_diameter = None   # float: Nominal diameter (in mm) of the thread, e.g., 8 for an M8 thread.
@@ -251,7 +251,7 @@ class Hole:
     # Before doing all the fields below, I need to ask Eran (or Tatyana) for some of the fields
     self.is_thru       = None  # 0/1 - Eran/Tatyana # todo
     self.main_diameter = None  # float: Nominal bore before any thread (in mm)
-    self.hole_depth    = None  # float: Hole depth for blind. if THRU, set to wall thickness (in mm)
+    # self.hole_depth    = None  # float: Hole depth for blind. if THRU, set to wall thickness (in mm)
     # Hole Segments and Segments' length
     self.mask_seg1 = self.mask_seg2 = self.mask_seg3 = None # list of int: Binary mask - 4 values:  0=missing, 1=present - JSON
     self.mask_seg4 = self.mask_seg5 = self.mask_seg6 = None # list of int: Binary mask - 4 values:  0=missing, 1=present - JSON
@@ -259,8 +259,8 @@ class Hole:
     self.seg4_len = self.seg5_len = self.seg6_len    = None # float: Length of the segment (in mm)
     # Diameter Tolerance Related
     self.diam_tol_exists   = 0     # int: 1/0, indicates if there's a diameter tolerance specified in the drawing
-    self.diam_tol_plus     = None  # float: Hole DIAMETER minus tolerance (in mm)
-    self.diam_tol_minus    = None  # float: Hole DIAMETER plus tolerance (in mm)
+    self.diam_tol_plus     = None  # float: Hole DIAMETER plus tolerance (in mm)
+    self.diam_tol_minus    = None  # float: Hole DIAMETER minus tolerance (in mm)
     # Depth Tolerance Related
     self.depth_tol_exists  = 0     # int: 1/0, indicates if there's a depth tolerance specified in the drawing
     self.depth_tol_plus    = None  # float: Hole DEPTH plus tolerance (in mm)
@@ -417,7 +417,7 @@ class Hole:
     if job["type"] == "NC_THREAD":
       thread_or_tap = True
       thread_flag = True
-    elif job["type"] == "NC_DRILL" and job["tool"]["tool_type"] == "TOOL_TAP_MILL":
+    elif job["type"] == "NC_DRILL_OLD" and job["tool"]["tool_type"] == "TOOL_TAP_MILL":
       thread_or_tap = False
       thread_flag = True
 
@@ -707,11 +707,9 @@ class Job:
     # todo Need to update this part once I have recognized hole groups in Profile and Chamfer jobs
     # todo It is crucial to update it because the tool Ball Nose doesn't have a flat head
     # True if the job in Profile or Chamfer
-    elif self.job_type == ["NC_PROFILE"] or self.job_type == ["NC_CHAMFER"]:
+    # elif self.job_type == ["NC_PROFILE"] or self.job_type == ["NC_CHAMFER"]:
+    elif self.job_type in ("NC_PROFILE", "NC_CHAMFER"):
       self.tool_depth = self.job_depth
 
-    return tool_depth
-
-
-
+    return self.tool_depth
 
