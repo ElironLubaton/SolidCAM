@@ -6,7 +6,7 @@ from Utilities_and_Cosmetics import read_json, validate_job, process_tech_drawin
 
 """
 This notebook's purpose is processing the JSON files of parts in order to assign jobs to the holes they are being
-performed on, in the relevant topology (I'm using the mask).a
+performed on, in the relevant topology (I'm using the mask).
 
 
 The data is being processed as follows:  
@@ -71,38 +71,36 @@ def processing_loop():
 processing_loop()
 
 
-print("\n\nRUNINININIG\n\n")
+
+### Printing Stats
+"""
+Most of the stats that are printed here are used for DEBUGGING purposes.
+In order to change the stats that are being printed, go to the method 'print' under
+'HoleGroup' class.
+"""
+
+bold_s = '\033[1m' # Start to write in bold
+bold_e = '\033[0m' # End to write in bold
+
+# Printing the updated dictionaries (part by part), and saving the output
+for part_name, topologies_dict in parts_dict.items():
+  print("======================================================")
+  print(f"{bold_s}Part: {part_name}{bold_e}")
+  print("======================================================\n")
+
+  for topology in topologies_dict.values():
+    print(f"{bold_s}Topology: {topology.topology} | Mask: {topology.topology_mask}{bold_e}")
+    print(f"Total number of holes groups under this topology: {len(topology.holes_groups)}")
+    total_instances = 0
+    for hole_group in topology.holes_groups:
+      total_instances += len(hole_group.centers)
+    print(f"Total number of holes in all holes groups in this topology: {total_instances}\n")
 
 
-# ### Printing Stats
-# """
-# Most of the stats that are printed here are used for DEBUGGING purposes.
-# In order to change the stats that are being printed, go to the method 'print' under
-# 'HoleGroup' class.
-# """
-
-# bold_s = '\033[1m' # Start to write in bold
-# bold_e = '\033[0m' # End to write in bold
-
-# # Printing the updated dictionaries (part by part), and saving the output
-# for part_name, topologies_dict in parts_dict.items():
-#   print("======================================================")
-#   print(f"{bold_s}Part: {part_name}{bold_e}")
-#   print("======================================================\n")
-
-#   for topology in topologies_dict.values():
-#     print(f"{bold_s}Topology: {topology.topology} | Mask: {topology.topology_mask}{bold_e}")
-#     print(f"Total number of holes groups under this topology: {len(topology.holes_groups)}")
-#     total_instances = 0
-#     for hole_group in topology.holes_groups:
-#       total_instances += len(hole_group.centers)
-#     print(f"Total number of holes in all holes groups in this topology: {total_instances}\n")
-
-
-#     for group_index, group in enumerate(topology.holes_groups):
-#       group.print(group_index+1)
-#     print("\n______________________________________________________")
-#     print("******************** NEW TOPOLOGY ********************")
-#     print("______________________________________________________\n")
+    for group_index, group in enumerate(topology.holes_groups):
+      group.print(group_index+1)
+    print("\n______________________________________________________")
+    print("******************** NEW TOPOLOGY ********************")
+    print("______________________________________________________\n")
 
 
